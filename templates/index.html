@@ -1,0 +1,939 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Three-Category Loan Contract Scorer</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}" />
+
+
+
+  <style>
+    .history-dashboard {
+      scroll-margin-top: 90px;
+    }
+
+    .history-header {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 16px;
+      margin-bottom: 16px;
+    }
+
+    .history-header h2 {
+      margin: 0;
+    }
+
+    .history-header p {
+      margin: 6px 0 0;
+      color: var(--muted, #64748b);
+    }
+
+    .history-count {
+      flex: 0 0 auto;
+    }
+
+    .history-table-wrap {
+      overflow-x: auto;
+    }
+
+    .history-table {
+      width: 100%;
+      border-collapse: collapse;
+    }
+
+    .history-table th,
+    .history-table td {
+      padding: 13px 12px;
+      border-bottom: 1px solid var(--line, #e2e8f0);
+      text-align: left;
+      vertical-align: middle;
+    }
+
+    .history-table th {
+      color: var(--muted, #64748b);
+      font-family: "IBM Plex Mono", monospace;
+      font-size: 0.7rem;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+    }
+
+    .history-document {
+      display: inline-flex;
+      align-items: center;
+      gap: 9px;
+      color: var(--ink, #0f172a);
+      font-weight: 700;
+      text-decoration: none;
+    }
+
+    .history-document:hover {
+      color: var(--accent, #2563eb);
+    }
+
+    .history-file-icon {
+      display: inline-grid;
+      width: 30px;
+      height: 30px;
+      place-items: center;
+      border-radius: 8px;
+      color: #1d4ed8;
+      background: #dbeafe;
+    }
+
+    .fairness-pill {
+      display: inline-flex;
+      align-items: center;
+      min-height: 28px;
+      padding: 5px 9px;
+      border-radius: 999px;
+      color: #334155;
+      background: #f1f5f9;
+      font-size: 0.75rem;
+      font-weight: 700;
+    }
+
+    .history-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .history-action {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 32px;
+      padding: 6px 10px;
+      border: 1px solid #bfdbfe;
+      border-radius: 8px;
+      color: #1d4ed8;
+      background: #eff6ff;
+      font-size: 0.75rem;
+      font-weight: 700;
+      text-decoration: none;
+    }
+
+    .history-action:hover {
+      color: #ffffff;
+      background: #2563eb;
+      border-color: #2563eb;
+    }
+
+    .history-empty {
+      padding: 30px 16px;
+      color: var(--muted, #64748b);
+      text-align: center;
+    }
+
+    @media (max-width: 760px) {
+      .history-header {
+        align-items: flex-start;
+        flex-direction: column;
+      }
+
+      .history-table {
+        min-width: 760px;
+      }
+    }
+  </style>
+
+</head>
+<body data-result="{{ 'true' if result else 'false' }}" data-source-name="{{ result.source_name if result else '' }}">
+  <div class="boot-overlay" id="bootOverlay" aria-hidden="true">
+    <div class="boot-inner">
+      <span class="boot-mark"></span>
+      <p class="boot-status" id="bootStatus">Initializing dashboard…</p>
+      <div class="boot-bar"><div class="boot-bar-fill"></div></div>
+    </div>
+  </div>
+  <div id="toastRoot" aria-live="polite"></div>
+
+  <button class="sidebar-toggle" id="sidebarToggle" aria-label="Toggle navigation" aria-expanded="false">☰</button>
+  <div class="dash-overlay" id="dashOverlay"></div>
+
+  <div class="dashboard-shell">
+    <aside class="dash-sidebar" id="dashSidebar">
+      <div>
+        <div class="dash-brand"><span class="dash-brand-mark" aria-hidden="true"></span> Loan Risk Console</div>
+
+        <nav class="dash-nav" id="dashNav">
+          <span class="nav-beam" id="navBeam" aria-hidden="true"></span>
+          <a href="#overview" data-nav><span class="dot"></span> Overview</a>
+          <a href="#upload" data-nav><span class="dot"></span> Upload</a>
+          <a href="#history" data-nav><span class="dot"></span> History</a>
+          {% if result %}
+            <a href="#comparison" data-nav><span class="dot"></span> Risk Comparison</a>
+            <a href="#reports" data-nav><span class="dot"></span> Category Reports</a>
+            <a href="#categories" data-nav><span class="dot"></span> Category Breakdown</a>
+            <a href="#findings" data-nav><span class="dot"></span> Findings</a>
+            <a href="#downloads" data-nav><span class="dot"></span> Downloads</a>
+          {% endif %}
+        </nav>
+      </div>
+      <div class="sidebar-footer">
+        <span>Current session</span>
+        <strong>{{ result.source_name if result else 'No analysis yet' }}</strong>
+      </div>
+    </aside>
+
+    <div class="dash-main">
+      <header class="dash-topbar">
+        <div class="breadcrumb">Dashboard <span class="sep">/</span> <span id="breadcrumbCurrent">Overview</span></div>
+        <div class="topbar-actions">
+          <input type="search" id="globalSearch" placeholder="Search clauses, categories…" aria-label="Search across the dashboard" />
+          {% if result %}<a class="toolbar-btn" href="{{ result.downloads.plain_language_pdf }}" title="Generate and download plain-language PDF">Export PDF</a>{% endif %}
+        </div>
+      </header>
+
+  <main class="page">
+    <section class="hero" id="overview">
+      <svg class="ledger-line" viewBox="0 0 620 140" aria-hidden="true" focusable="false">
+        <defs>
+          <linearGradient id="ledgerGradient" x1="0" y1="0" x2="1" y2="0">
+            <stop offset="0%" stop-color="#93c5fd" stop-opacity="0.15"/>
+            <stop offset="50%" stop-color="#93c5fd" stop-opacity="1"/>
+            <stop offset="100%" stop-color="#93c5fd" stop-opacity="0.15"/>
+          </linearGradient>
+        </defs>
+        <path class="grid-baseline" d="M2,110 H600"/>
+        <path class="trace" d="M2,86 C 60,40 90,120 150,70 S 240,10 300,66 S 400,118 460,52 S 520,20 560,58"/>
+        <circle class="pulse-dot" r="4"/>
+      </svg>
+      <div>
+        <p class="eyebrow">Python + Flask Web Interface</p>
+        <h1>Three-Category Loan Contract Scorer</h1>
+        <p class="subtitle">Upload a loan agreement and analyze it using three separate scoring JSON bases: Legality, RBI, and Rubric. Each basis generates its own report.</p>
+      </div>
+    </section>
+
+    <div class="ticker" aria-hidden="true">
+      <div class="ticker-track">
+        <span>●</span>AI-POWERED RISK SCORING
+        <span>●</span>RBI COMPLIANCE ENGINE
+        <span>●</span>LEGALITY AUDIT
+        <span>●</span>CLAUSE-LEVEL DETECTION
+        <span>●</span>BORROWER vs LENDER EXPOSURE
+        <span>●</span>RUBRIC BALANCE ANALYSIS
+        <span>●</span>AI-POWERED RISK SCORING
+        <span>●</span>RBI COMPLIANCE ENGINE
+        <span>●</span>LEGALITY AUDIT
+        <span>●</span>CLAUSE-LEVEL DETECTION
+        <span>●</span>BORROWER vs LENDER EXPOSURE
+        <span>●</span>RUBRIC BALANCE ANALYSIS
+      </div>
+    </div>
+
+    {% with messages = get_flashed_messages() %}
+      {% if messages %}
+        <div class="alert">
+          {% for message in messages %}<p>{{ message }}</p>{% endfor %}
+        </div>
+      {% endif %}
+    {% endwith %}
+
+    <section class="card upload-card" id="upload" data-reveal>
+      <form method="POST" enctype="multipart/form-data">
+        <label class="file-box" id="fileBox">
+          <span class="file-title">Upload loan document</span>
+          <span class="file-note">Supported formats: .txt and .pdf</span>
+          <span class="file-name-preview" id="fileNamePreview"></span>
+          <input type="file" name="contract_file" id="contractFile" accept=".txt,.pdf" />
+        </label>
+        <div class="actions">
+          <button type="submit" class="primary-btn">Analyze Uploaded Document</button>
+          <button type="submit" name="use_sample" value="yes" class="secondary-btn">Run Sample Contract</button>
+        </div>
+      </form>
+    </section>
+
+    <section class="card history-dashboard" id="history" data-reveal>
+      <div class="history-header">
+        <div>
+          <p class="eyebrow">Saved analysis history</p>
+          <h2>Previously Uploaded Files</h2>
+          <p>
+            Open any saved analysis without uploading or processing the
+            document again.
+          </p>
+        </div>
+
+        <span class="chip history-count">
+          {{ history|length }} saved
+        </span>
+      </div>
+
+      {% if not supabase_connected %}
+        <div class="alert">
+          <p>{{ supabase_error or 'Supabase is not connected.' }}</p>
+        </div>
+      {% endif %}
+
+      <div class="table-toolbar">
+        <input
+          type="text"
+          class="table-search"
+          placeholder="Search uploaded files…"
+          aria-label="Search previously uploaded files"
+        />
+      </div>
+
+      <div class="table-wrap history-table-wrap">
+        <table class="data-table history-table">
+          <thead>
+            <tr>
+              <th data-sort data-type="text">Document</th>
+              <th data-sort data-type="number">Lender Risk</th>
+              <th data-sort data-type="number">Borrower Risk</th>
+              <th data-sort data-type="text">Fairness</th>
+              <th>Access</th>
+            </tr>
+          </thead>
+
+          <tbody>
+            {% for item in history %}
+              <tr>
+                <td>
+                  <a
+                    class="history-document"
+                    href="{{ url_for('view_analysis', run_id=item.run_id) }}"
+                    title="Open saved analysis for {{ item.document_name }}"
+                  >
+                    <span class="history-file-icon" aria-hidden="true">📄</span>
+                    <span>{{ item.document_name }}</span>
+                  </a>
+                </td>
+
+                <td data-sort-value="{{ item.lender_score }}">
+                  {{ '%.1f'|format(item.lender_score|float) }}%
+                </td>
+
+                <td data-sort-value="{{ item.borrower_score }}">
+                  {{ '%.1f'|format(item.borrower_score|float) }}%
+                </td>
+
+                <td>
+                  <span class="fairness-pill">
+                    {{ item.overall_fairness }}
+                  </span>
+                </td>
+
+                <td>
+                  <div class="history-actions">
+                    <a
+                      class="history-action"
+                      href="{{ url_for('view_analysis', run_id=item.run_id) }}"
+                    >
+                      Open analysis
+                    </a>
+
+                    <a
+                      class="history-action"
+                      href="{{ url_for('download_original_document', run_id=item.run_id) }}"
+                    >
+                      Original file
+                    </a>
+                  </div>
+                </td>
+              </tr>
+            {% else %}
+              <tr>
+                <td colspan="5" class="history-empty">
+                  No previous analyses are available yet.
+                </td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+
+    {% if result %}
+      {% set legality_pct = result.legality.summary.risk_percentage|default(0) %}
+      {% set rbi_pct = result.rbi.summary.risk_percentage|default(0) %}
+      {% set rubric_pct = result.rubric.summary.risk_percentage|default(0) %}
+      {% set combined_pct = result.combined.summary.overall_combined_risk_pct|default(0) %}
+
+      <section class="section-title" data-reveal>
+        <p>Analysis source: <strong>{{ result.source_name }}</strong></p>
+      </section>
+
+      {% set needle_deg = (combined_pct|float / 100 * 180) - 90 %}
+      <section class="grid overview-metrics">
+        <div class="metric card tilt-target" data-reveal>
+          <div class="gauge" style="--target: {{ legality_pct }}; --ring-color: {{ 'var(--risk-high)' if legality_pct|float >= 66 else ('var(--risk-medium)' if legality_pct|float >= 33 else 'var(--risk-low)') }};">
+            <span class="gauge-value" data-count-target="{{ legality_pct }}">0</span>
+          </div>
+          <span>Legality Risk</span>
+          <p>{{ result.legality.summary.risk_level }}</p>
+        </div>
+        <div class="metric card tilt-target" data-reveal>
+          <div class="gauge" style="--target: {{ rbi_pct }}; --ring-color: {{ 'var(--risk-high)' if rbi_pct|float >= 66 else ('var(--risk-medium)' if rbi_pct|float >= 33 else 'var(--risk-low)') }};">
+            <span class="gauge-value" data-count-target="{{ rbi_pct }}">0</span>
+          </div>
+          <span>RBI Risk</span>
+          <p>{{ result.rbi.summary.risk_level }}</p>
+        </div>
+        <div class="metric card tilt-target" data-reveal>
+          <div class="gauge" style="--target: {{ rubric_pct }}; --ring-color: {{ 'var(--risk-high)' if rubric_pct|float >= 66 else ('var(--risk-medium)' if rubric_pct|float >= 33 else 'var(--risk-low)') }};">
+            <span class="gauge-value" data-count-target="{{ rubric_pct }}">0</span>
+          </div>
+          <span>Rubric Risk</span>
+          <p>{{ result.rubric.summary.risk_level }}</p>
+        </div>
+        <div class="metric card dial-card tilt-target" data-reveal>
+          <div class="dial-wrap">
+            <svg class="dial-svg" viewBox="0 0 200 112" aria-hidden="true" focusable="false">
+              <path class="dial-track" d="M20,100 A80,80 0 0 1 180,100" pathLength="100"/>
+              <path class="dial-fill" d="M20,100 A80,80 0 0 1 180,100" pathLength="100"
+                    style="--fill-color: {{ 'var(--risk-high)' if combined_pct|float >= 66 else ('var(--risk-medium)' if combined_pct|float >= 33 else 'var(--risk-low)') }};"
+                    data-dial-target="{{ combined_pct }}"/>
+              <line class="dial-tick" x1="20" y1="100" x2="28" y2="88"/>
+              <line class="dial-tick" x1="100" y1="20" x2="100" y2="30"/>
+              <line class="dial-tick" x1="180" y1="100" x2="172" y2="88"/>
+              <line class="dial-needle" x1="100" y1="100" x2="100" y2="34" data-needle-target="{{ needle_deg }}"/>
+              <circle class="dial-hub" cx="100" cy="100" r="6"/>
+            </svg>
+            <div class="dial-readout">
+              <span class="dial-value" data-count-target="{{ combined_pct }}">0</span>
+            </div>
+          </div>
+          <span>Combined Summary</span>
+          <p>{{ result.combined.summary.overall_status }} overall risk</p>
+        </div>
+      </section>
+
+      <section class="card" id="comparison" data-reveal>
+        <div class="section-toolbar">
+          <h2>Risk Comparison</h2>
+          <span class="chip">4 metrics</span>
+        </div>
+        <div class="compare-bars">
+          <div class="compare-row">
+            <span class="label">Legality</span>
+            <div class="compare-track"><div class="compare-fill" style="--w: {{ legality_pct }}; --fill-color: {{ 'var(--risk-high)' if legality_pct|float >= 66 else ('var(--risk-medium)' if legality_pct|float >= 33 else 'var(--risk-low)') }};" data-bar-target="{{ legality_pct }}"></div></div>
+            <span class="value">{{ legality_pct }}%</span>
+          </div>
+          <div class="compare-row">
+            <span class="label">RBI</span>
+            <div class="compare-track"><div class="compare-fill" style="--w: {{ rbi_pct }}; --fill-color: {{ 'var(--risk-high)' if rbi_pct|float >= 66 else ('var(--risk-medium)' if rbi_pct|float >= 33 else 'var(--risk-low)') }};" data-bar-target="{{ rbi_pct }}"></div></div>
+            <span class="value">{{ rbi_pct }}%</span>
+          </div>
+          <div class="compare-row">
+            <span class="label">Rubric</span>
+            <div class="compare-track"><div class="compare-fill" style="--w: {{ rubric_pct }}; --fill-color: {{ 'var(--risk-high)' if rubric_pct|float >= 66 else ('var(--risk-medium)' if rubric_pct|float >= 33 else 'var(--risk-low)') }};" data-bar-target="{{ rubric_pct }}"></div></div>
+            <span class="value">{{ rubric_pct }}%</span>
+          </div>
+          <div class="compare-row">
+            <span class="label">Combined</span>
+            <div class="compare-track"><div class="compare-fill" style="--w: {{ combined_pct }}; --fill-color: {{ 'var(--risk-high)' if combined_pct|float >= 66 else ('var(--risk-medium)' if combined_pct|float >= 33 else 'var(--risk-low)') }};" data-bar-target="{{ combined_pct }}"></div></div>
+            <span class="value">{{ combined_pct }}%</span>
+          </div>
+        </div>
+      </section>
+
+      <section class="card verdict" data-reveal>
+        <h2>Rubric Balance Summary</h2>
+        <div class="summary-row">
+          <div><span>Borrower Positive</span><strong>{{ result.rubric.summary.borrower_risk_pct|default(0) }}%</strong></div>
+          <div><span>Lender Negative</span><strong>{{ result.rubric.summary.lender_risk_pct|default(0) }}%</strong></div>
+          <div><span>Signed Gap</span><strong>{{ result.rubric.summary.signed_gap_pct|default(0) }}%</strong></div>
+          <div><span>Status</span><strong>{{ result.rubric.summary.balance_status|default('Balanced') }}</strong></div>
+        </div>
+      </section>
+
+      <section class="grid three graphs">
+        <div class="card graph-card tilt-target" data-reveal><h3>Legality Report Graph</h3><img src="{{ result.graphs.legality }}" alt="Legality report graph"></div>
+        <div class="card graph-card tilt-target" data-reveal><h3>RBI Report Graph</h3><img src="{{ result.graphs.rbi }}" alt="RBI report graph"></div>
+        <div class="card graph-card tilt-target" data-reveal><h3>Rubric Report Graph</h3><img src="{{ result.graphs.rubric }}" alt="Rubric report graph"></div>
+      </section>
+
+      <section class="grid three" id="reports">
+        {% for report in result.reports %}
+          <div class="card" data-reveal>
+            <h2>{{ report.title }} Report</h2>
+            <p><strong>Total Risk:</strong> {{ report.data.summary.total_risk_score }}/{{ report.data.summary.max_score }}</p>
+            <p><strong>Risk %:</strong> {{ report.data.summary.risk_percentage }}%</p>
+            <p><strong>Level:</strong> {{ report.data.summary.risk_level }}</p>
+            <p><strong>Clauses Flagged:</strong> {{ report.data.summary.clauses_flagged }}</p>
+            {% if report.key == 'rubric' %}
+              <p><strong>Borrower Risk:</strong> {{ report.data.summary.borrower_risk_pct|default(0) }}%</p>
+              <p><strong>Lender Risk:</strong> {{ report.data.summary.lender_risk_pct|default(0) }}%</p>
+            {% endif %}
+          </div>
+        {% endfor %}
+      </section>
+
+      <section class="grid three" id="categories">
+        {% for report in result.reports %}
+          <div class="card" data-reveal>
+            <div class="section-toolbar">
+              <h2>{{ report.title }} Categories</h2>
+              <span class="chip">{{ report.data.categories|length }} rows</span>
+            </div>
+            <div class="table-toolbar">
+              <input type="text" class="table-search" placeholder="Filter categories…" aria-label="Filter {{ report.title }} categories" />
+            </div>
+            <div class="table-wrap">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th data-sort data-type="text">Category</th>
+                    <th data-sort data-type="text">Side</th>
+                    <th data-sort data-type="number">Risk</th>
+                    <th data-sort data-type="number">Flags</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {% for cat in report.data.categories %}
+                    <tr>
+                      <td>{{ cat.name }}</td>
+                      <td>{{ cat.side|default('-', true) }}</td>
+                      <td data-sort-value="{{ cat.risk_percentage }}">{{ cat.risk_score }}/{{ cat.max_points }}<br>{{ cat.risk_percentage }}%</td>
+                      <td>{{ cat.clauses_flagged }}</td>
+                    </tr>
+                  {% endfor %}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        {% endfor %}
+      </section>
+
+      <section class="grid three" id="findings">
+        {% for report in result.reports %}
+          <div class="card" data-reveal>
+            <div class="section-toolbar">
+              <h2>{{ report.title }} Findings</h2>
+              <span class="chip">{{ report.data.recommendations|length|default(0) }} flagged</span>
+            </div>
+            {% if report.data.recommendations %}
+              <div class="findings-filter" role="group" aria-label="Filter {{ report.title }} findings by severity">
+                <button type="button" class="filter-chip active" data-filter="all">All</button>
+                <button type="button" class="filter-chip" data-filter="critical">Critical</button>
+                <button type="button" class="filter-chip" data-filter="high">High</button>
+                <button type="button" class="filter-chip" data-filter="medium">Medium</button>
+                <button type="button" class="filter-chip" data-filter="low">Low</button>
+              </div>
+              <div class="recommendations">
+                {% for rec in report.data.recommendations[:5] %}
+                  <article class="recommendation">
+                    <div class="rec-head">
+                      <span class="badge">{{ rec.severity }}</span>
+                      <h3>{{ rec.clause }}</h3>
+                      <span class="chevron" aria-hidden="true">⌄</span>
+                    </div>
+                    <p><strong>Category:</strong> {{ rec.category }}</p>
+                    <div class="rec-body">
+                      <p><strong>Risk Side:</strong> {{ rec.risk_side }} | <strong>Impact:</strong> {{ rec.impact }} pts</p>
+                      <p>{{ rec.explanation }}</p>
+                      {% if rec.matched_snippet %}<p class="snippet">{{ rec.matched_snippet }}</p>{% endif %}
+                    </div>
+                  </article>
+                {% endfor %}
+              </div>
+            {% else %}
+              <p>No findings were flagged in this report.</p>
+            {% endif %}
+          </div>
+        {% endfor %}
+      </section>
+
+      <section class="card downloads" id="downloads" data-reveal>
+        <h2>Download Separate JSON Reports</h2>
+        <a href="{{ result.downloads.legality }}" download>Legality Report</a>
+        <a href="{{ result.downloads.rbi }}" download>RBI Report</a>
+        <a href="{{ result.downloads.rubric }}" download>Rubric Report</a>
+        <a href="{{ result.downloads.combined }}" download>Combined Summary</a>
+        <a href="{{ result.downloads.plain_language_pdf }}">AI Plain-Language PDF</a>
+      </section>
+    {% endif %}
+  </main>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      var reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+      // Boot sequence: brief "instrument panel" warm-up before the dashboard is revealed
+      var bootOverlay = document.getElementById('bootOverlay');
+      var bootStatus = document.getElementById('bootStatus');
+      if (bootOverlay) {
+        var bootDelay = reduceMotion ? 120 : 1150;
+        if (bootStatus && !reduceMotion) {
+          setTimeout(function () { bootStatus.textContent = 'Loading risk models…'; }, 480);
+          setTimeout(function () { bootStatus.textContent = 'Ready.'; }, 900);
+        }
+        setTimeout(function () {
+          bootOverlay.classList.add('hidden');
+          setTimeout(function () { bootOverlay.remove(); }, 550);
+        }, bootDelay);
+      }
+
+      // Reveal-on-scroll for cards and sections
+      var revealEls = document.querySelectorAll('[data-reveal]');
+      if ('IntersectionObserver' in window && revealEls.length) {
+        var io = new IntersectionObserver(function (entries) {
+          entries.forEach(function (entry) {
+            if (entry.isIntersecting) {
+              entry.target.classList.add('in-view');
+              io.unobserve(entry.target);
+            }
+          });
+        }, { threshold: 0.12, rootMargin: '0px 0px -40px 0px' });
+        revealEls.forEach(function (el) { io.observe(el); });
+      } else {
+        revealEls.forEach(function (el) { el.classList.add('in-view'); });
+      }
+
+      // Animate gauge rings from 0 to their target value, then flash to signal completion
+      var gauges = document.querySelectorAll('.gauge');
+      gauges.forEach(function (gauge) {
+        var target = parseFloat(getComputedStyle(gauge).getPropertyValue('--target')) || 0;
+        requestAnimationFrame(function () {
+          requestAnimationFrame(function () {
+            gauge.style.setProperty('--value', target);
+          });
+        });
+        if (!reduceMotion) {
+          setTimeout(function () {
+            gauge.classList.add('complete');
+            gauge.addEventListener('animationend', function handler() {
+              gauge.classList.remove('complete');
+              gauge.removeEventListener('animationend', handler);
+            });
+          }, 1350);
+        }
+      });
+
+      // Animate the flagship risk dial (arc fill + needle sweep)
+      var dialFill = document.querySelector('.dial-fill');
+      var dialNeedle = document.querySelector('.dial-needle');
+      if (dialFill) {
+        var dialTarget = parseFloat(dialFill.getAttribute('data-dial-target')) || 0;
+        requestAnimationFrame(function () {
+          requestAnimationFrame(function () {
+            dialFill.style.strokeDashoffset = (100 - dialTarget);
+          });
+        });
+      }
+      if (dialNeedle) {
+        var needleTarget = parseFloat(dialNeedle.getAttribute('data-needle-target'));
+        if (isNaN(needleTarget)) needleTarget = -90;
+        requestAnimationFrame(function () {
+          requestAnimationFrame(function () {
+            dialNeedle.style.transform = 'rotate(' + needleTarget + 'deg)';
+          });
+        });
+      }
+
+      // Count-up numbers inside gauges
+      var counts = document.querySelectorAll('[data-count-target]');
+      counts.forEach(function (el) {
+        var target = parseFloat(el.getAttribute('data-count-target')) || 0;
+        var duration = 1200;
+        var start = null;
+        function step(ts) {
+          if (start === null) start = ts;
+          var progress = Math.min((ts - start) / duration, 1);
+          var eased = 1 - Math.pow(1 - progress, 3);
+          el.textContent = (target * eased).toFixed(target % 1 !== 0 ? 1 : 0);
+          if (progress < 1) requestAnimationFrame(step);
+        }
+        requestAnimationFrame(step);
+      });
+
+      // Severity badge styling + tag the parent finding card for filtering
+      document.querySelectorAll('.badge').forEach(function (badge) {
+        var t = (badge.textContent || '').trim().toLowerCase();
+        var sev = 'low';
+        if (t.indexOf('critical') !== -1) sev = 'critical';
+        else if (t.indexOf('high') !== -1) sev = 'high';
+        else if (t.indexOf('medium') !== -1 || t.indexOf('moderate') !== -1) sev = 'medium';
+        badge.classList.add('sev-' + sev);
+        var card = badge.closest('.recommendation');
+        if (card) card.setAttribute('data-severity', sev);
+      });
+
+      // Animate the comparison bar widths in from 0
+      document.querySelectorAll('.compare-fill').forEach(function (bar) {
+        var target = parseFloat(bar.getAttribute('data-bar-target')) || 0;
+        requestAnimationFrame(function () {
+          requestAnimationFrame(function () { bar.style.width = target + '%'; });
+        });
+      });
+
+      // Sidebar toggle (mobile) + scrollspy
+      var sidebar = document.getElementById('dashSidebar');
+      var overlay = document.getElementById('dashOverlay');
+      var toggleBtn = document.getElementById('sidebarToggle');
+      function closeSidebar() {
+        sidebar.classList.remove('open');
+        overlay.classList.remove('open');
+        toggleBtn.setAttribute('aria-expanded', 'false');
+      }
+      if (toggleBtn) {
+        toggleBtn.addEventListener('click', function () {
+          var open = sidebar.classList.toggle('open');
+          overlay.classList.toggle('open', open);
+          toggleBtn.setAttribute('aria-expanded', String(open));
+        });
+        overlay.addEventListener('click', closeSidebar);
+      }
+      document.querySelectorAll('.dash-nav a').forEach(function (link) {
+        link.addEventListener('click', closeSidebar);
+      });
+
+      var navLinks = document.querySelectorAll('.dash-nav a');
+      var breadcrumb = document.getElementById('breadcrumbCurrent');
+      var navBeam = document.getElementById('navBeam');
+      var dashNav = document.getElementById('dashNav');
+      var activeLink = null;
+
+      function moveBeam(link) {
+        if (!navBeam || !dashNav || !link) return;
+        var navRect = dashNav.getBoundingClientRect();
+        var linkRect = link.getBoundingClientRect();
+        navBeam.style.transform = 'translateY(' + (linkRect.top - navRect.top) + 'px)';
+        navBeam.style.height = linkRect.height + 'px';
+        navBeam.classList.add('ready');
+      }
+
+      var spySections = [];
+      navLinks.forEach(function (link) {
+        var id = link.getAttribute('href').slice(1);
+        var el = document.getElementById(id);
+        if (el) spySections.push({ id: id, el: el, link: link });
+      });
+      if ('IntersectionObserver' in window && spySections.length) {
+        var spy = new IntersectionObserver(function (entries) {
+          entries.forEach(function (entry) {
+            if (entry.isIntersecting) {
+              var match = spySections.find(function (s) { return s.el === entry.target; });
+              if (!match) return;
+              navLinks.forEach(function (l) { l.classList.remove('active'); });
+              match.link.classList.add('active');
+              activeLink = match.link;
+              moveBeam(activeLink);
+              if (breadcrumb) breadcrumb.textContent = match.link.textContent.trim();
+            }
+          });
+        }, { rootMargin: '-20% 0px -70% 0px', threshold: 0 });
+        spySections.forEach(function (s) { spy.observe(s.el); });
+      }
+      if (navLinks.length) {
+        activeLink = navLinks[0];
+        requestAnimationFrame(function () { moveBeam(activeLink); });
+      }
+      window.addEventListener('resize', function () { moveBeam(activeLink); });
+
+      // Generic table search + column sort for every .data-table
+      document.querySelectorAll('.table-wrap').forEach(function (wrap) {
+        var table = wrap.querySelector('table');
+        var toolbar = wrap.previousElementSibling;
+        var search = toolbar && toolbar.classList.contains('table-toolbar') ? toolbar.querySelector('.table-search') : null;
+        if (!table) return;
+        var tbody = table.querySelector('tbody');
+
+        if (search) {
+          search.addEventListener('input', function () {
+            var q = search.value.trim().toLowerCase();
+            tbody.querySelectorAll('tr').forEach(function (row) {
+              var text = row.textContent.toLowerCase();
+              row.classList.toggle('row-hidden', q.length > 0 && text.indexOf(q) === -1);
+            });
+          });
+        }
+
+        table.querySelectorAll('th[data-sort]').forEach(function (th, index) {
+          th.addEventListener('click', function () {
+            var rows = Array.prototype.slice.call(tbody.querySelectorAll('tr'));
+            var asc = !th.classList.contains('sort-asc');
+            table.querySelectorAll('th').forEach(function (h) { h.classList.remove('sort-asc', 'sort-desc'); });
+            th.classList.add(asc ? 'sort-asc' : 'sort-desc');
+            var type = th.getAttribute('data-type') || 'text';
+            rows.sort(function (a, b) {
+              var cellA = a.children[index], cellB = b.children[index];
+              var vA = cellA.getAttribute('data-sort-value') || cellA.textContent.trim();
+              var vB = cellB.getAttribute('data-sort-value') || cellB.textContent.trim();
+              if (type === 'number') {
+                vA = parseFloat(vA) || 0;
+                vB = parseFloat(vB) || 0;
+                return asc ? vA - vB : vB - vA;
+              }
+              return asc ? String(vA).localeCompare(String(vB)) : String(vB).localeCompare(String(vA));
+            });
+            rows.forEach(function (row) { tbody.appendChild(row); });
+          });
+        });
+      });
+
+      // Findings: severity filter chips + expand/collapse accordion
+      document.querySelectorAll('.recommendations').forEach(function (group) {
+        var card = group.closest('.card');
+        var filterBar = card ? card.querySelector('.findings-filter') : null;
+        if (filterBar) {
+          filterBar.querySelectorAll('.filter-chip').forEach(function (chip) {
+            chip.addEventListener('click', function () {
+              filterBar.querySelectorAll('.filter-chip').forEach(function (c) { c.classList.remove('active'); });
+              chip.classList.add('active');
+              var filter = chip.getAttribute('data-filter');
+              group.querySelectorAll('.recommendation').forEach(function (item) {
+                var sev = item.getAttribute('data-severity');
+                item.classList.toggle('rec-hidden', filter !== 'all' && sev !== filter);
+              });
+            });
+          });
+        }
+        group.querySelectorAll('.recommendation').forEach(function (item) {
+          item.querySelector('.rec-head').addEventListener('click', function () {
+            item.classList.toggle('expanded');
+          });
+        });
+      });
+
+      // Global search: filters table rows and finding cards across the whole dashboard
+      var globalSearch = document.getElementById('globalSearch');
+      if (globalSearch) {
+        globalSearch.addEventListener('input', function () {
+          var q = globalSearch.value.trim().toLowerCase();
+          document.querySelectorAll('.data-table tbody tr').forEach(function (row) {
+            var text = row.textContent.toLowerCase();
+            row.classList.toggle('row-hidden', q.length > 0 && text.indexOf(q) === -1);
+          });
+          document.querySelectorAll('.recommendation').forEach(function (item) {
+            var text = item.textContent.toLowerCase();
+            item.classList.toggle('rec-hidden', q.length > 0 && text.indexOf(q) === -1);
+          });
+        });
+      }
+
+      // Upload box interactions: drag/drop + filename preview
+      var fileBox = document.getElementById('fileBox');
+      var fileInput = document.getElementById('contractFile');
+      var preview = document.getElementById('fileNamePreview');
+
+      function showFileName(files) {
+        if (files && files.length) {
+          preview.textContent = files[0].name;
+          fileBox.classList.add('has-file');
+        } else {
+          preview.textContent = '';
+          fileBox.classList.remove('has-file');
+        }
+      }
+
+      if (fileBox && fileInput) {
+        fileInput.addEventListener('change', function () { showFileName(fileInput.files); });
+
+        fileBox.addEventListener('mousemove', function (e) {
+          var rect = fileBox.getBoundingClientRect();
+          fileBox.style.setProperty('--mx', (e.clientX - rect.left) + 'px');
+          fileBox.style.setProperty('--my', (e.clientY - rect.top) + 'px');
+        });
+
+        ['dragenter', 'dragover'].forEach(function (evt) {
+          fileBox.addEventListener(evt, function (e) {
+            e.preventDefault();
+            fileBox.classList.add('dragging');
+          });
+        });
+        ['dragleave', 'dragend'].forEach(function (evt) {
+          fileBox.addEventListener(evt, function () { fileBox.classList.remove('dragging'); });
+        });
+        fileBox.addEventListener('drop', function (e) {
+          e.preventDefault();
+          fileBox.classList.remove('dragging');
+          if (e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files.length) {
+            fileInput.files = e.dataTransfer.files;
+            showFileName(fileInput.files);
+          }
+        });
+      }
+
+      // Subtle cursor-reactive 3D tilt on the flagship cards (gauges, dial, graphs)
+      if (!reduceMotion && window.matchMedia && window.matchMedia('(hover: hover)').matches) {
+        document.querySelectorAll('.tilt-target').forEach(function (card) {
+          var rafId = null;
+          card.addEventListener('mousemove', function (e) {
+            if (rafId) cancelAnimationFrame(rafId);
+            rafId = requestAnimationFrame(function () {
+              var rect = card.getBoundingClientRect();
+              var px = (e.clientX - rect.left) / rect.width - 0.5;
+              var py = (e.clientY - rect.top) / rect.height - 0.5;
+              var rotX = (-py * 7).toFixed(2);
+              var rotY = (px * 7).toFixed(2);
+              card.style.transform = 'perspective(700px) rotateX(' + rotX + 'deg) rotateY(' + rotY + 'deg) translateY(-4px)';
+            });
+          });
+          card.addEventListener('mouseleave', function () {
+            if (rafId) cancelAnimationFrame(rafId);
+            card.style.transform = '';
+          });
+        });
+      }
+
+      // Button charge-glow tracking + click ripple
+      document.querySelectorAll('.primary-btn, .secondary-btn, .toolbar-btn, .filter-chip').forEach(function (btn) {
+        btn.addEventListener('mousemove', function (e) {
+          var rect = btn.getBoundingClientRect();
+          btn.style.setProperty('--mx', (e.clientX - rect.left) + 'px');
+          btn.style.setProperty('--my', (e.clientY - rect.top) + 'px');
+        });
+        btn.addEventListener('click', function (e) {
+          if (reduceMotion) return;
+          var rect = btn.getBoundingClientRect();
+          var size = Math.max(rect.width, rect.height) * 1.4;
+          var ripple = document.createElement('span');
+          ripple.className = 'ripple';
+          ripple.style.width = ripple.style.height = size + 'px';
+          ripple.style.left = (e.clientX - rect.left - size / 2) + 'px';
+          ripple.style.top = (e.clientY - rect.top - size / 2) + 'px';
+          btn.appendChild(ripple);
+          ripple.addEventListener('animationend', function () { ripple.remove(); });
+        });
+      });
+
+      // Completion toast: confirms a fresh analysis landed, like a save/complete notification
+      var toastRoot = document.getElementById('toastRoot');
+      if (toastRoot && document.body.getAttribute('data-result') === 'true') {
+        var sourceName = document.body.getAttribute('data-source-name') || 'document';
+        setTimeout(function () {
+          var toast = document.createElement('div');
+          toast.className = 'toast';
+
+          var icon = document.createElement('span');
+          icon.className = 'toast-icon';
+          icon.setAttribute('aria-hidden', 'true');
+          icon.textContent = '✓';
+
+          var text = document.createElement('span');
+          text.className = 'toast-text';
+          var title = document.createElement('strong');
+          title.textContent = 'Analysis complete';
+          text.appendChild(title);
+          text.appendChild(document.createTextNode(sourceName));
+
+          var progress = document.createElement('span');
+          progress.className = 'toast-progress';
+
+          toast.appendChild(icon);
+          toast.appendChild(text);
+          toast.appendChild(progress);
+          toastRoot.appendChild(toast);
+          setTimeout(function () {
+            toast.classList.add('leaving');
+            toast.addEventListener('animationend', function () { toast.remove(); });
+          }, 4000);
+        }, reduceMotion ? 200 : 900);
+      }
+    })();
+  </script>
+</body>
+</html>

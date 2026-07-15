@@ -1,0 +1,306 @@
+{
+  "metadata": {
+    "title": "RBI Based Contract Scoring Rules",
+    "jurisdiction": "India",
+    "basis": "Reserve Bank of India lending and fair practice requirements",
+    "scoring_direction": "Higher total deductions indicate higher contractual/compliance risk.",
+    "score_types": [
+      "borrower_risk_score",
+      "lender_risk_score",
+      "compliance_risk_score",
+      "balanced_contract_score"
+    ],
+    "note": "This JSON is RBI-basis alone and does not include court-case legality rules."
+  },
+  "scoring_model": {
+    "total_max_points": 100,
+    "risk_interpretation": {
+      "0-20": "Low risk / mostly compliant",
+      "21-40": "Moderate risk / needs review",
+      "41-60": "High risk / materially unfair or incomplete",
+      "61-100": "Severe risk / non-compliant or highly one-sided"
+    },
+    "severity_weights": {
+      "Low": 2,
+      "Medium": 5,
+      "High": 8,
+      "Critical": 10
+    }
+  },
+  "rubric": [
+    {
+      "name": "Disclosure & Sanction Terms",
+      "max_points": 20,
+      "basis": "RBI requires clear communication of sanction terms, loan amount, interest, repayment, charges, and borrower acceptance.",
+      "clauses": [
+        {
+          "name": "Loan sanction terms missing or vague",
+          "keywords": [
+            "loan amount.{0,60}(not specified|blank|tbd|n/?a|_{4,})",
+            "tenure.{0,60}(not specified|blank|tbd|n/?a|_{4,})",
+            "repayment schedule.{0,60}(not specified|blank|tbd|n/?a|_{4,})"
+          ],
+          "deduction": 8,
+          "severity": "High",
+          "risk_side": "borrower",
+          "explanation": "Borrower cannot clearly understand the financial obligation if sanction terms are incomplete."
+        },
+        {
+          "name": "Agreement copy or annexures not provided",
+          "keywords": [
+            "borrower.{0,60}waives.{0,60}(copy|agreement|annexure)",
+            "annexures?.{0,60}(not provided|need not be shared)",
+            "copy.{0,60}(not required|waived)"
+          ],
+          "deduction": 6,
+          "severity": "High",
+          "risk_side": "borrower",
+          "explanation": "RBI fair-practice expectations require the borrower to receive the loan agreement and referenced documents."
+        },
+        {
+          "name": "Key Facts Statement absent",
+          "keywords": [
+            "key facts statement.{0,60}(not required|not applicable|waived)",
+            "KFS.{0,60}(not required|not applicable|waived)"
+          ],
+          "deduction": 6,
+          "severity": "High",
+          "risk_side": "compliance",
+          "explanation": "Absence of KFS creates disclosure risk for retail, MSME, and digital loan contracts."
+        }
+      ]
+    },
+    {
+      "name": "Interest, APR & Charges",
+      "max_points": 20,
+      "basis": "RBI requires transparent interest-rate disclosure, APR where applicable, and upfront disclosure of fees and charges.",
+      "clauses": [
+        {
+          "name": "Interest rate not clearly disclosed",
+          "keywords": [
+            "interest.{0,60}(as decided by lender|from time to time|at lender discretion)",
+            "rate.{0,60}(not specified|blank|tbd|_{4,})"
+          ],
+          "deduction": 8,
+          "severity": "Critical",
+          "risk_side": "borrower",
+          "explanation": "Undisclosed or discretionary interest rate creates serious borrower and compliance risk."
+        },
+        {
+          "name": "APR missing where applicable",
+          "keywords": [
+            "APR.{0,60}(not specified|blank|tbd|not applicable)",
+            "annual percentage rate.{0,60}(not specified|blank|tbd|not applicable)"
+          ],
+          "deduction": 5,
+          "severity": "Medium",
+          "risk_side": "compliance",
+          "explanation": "APR should reflect the real annual cost of credit, especially under KFS/digital lending requirements."
+        },
+        {
+          "name": "Hidden or future discretionary charges",
+          "keywords": [
+            "charges.{0,60}(from time to time|as decided by lender|at lender discretion)",
+            "additional fees.{0,60}(without notice|as may be imposed)",
+            "borrower shall pay any charges"
+          ],
+          "deduction": 7,
+          "severity": "Critical",
+          "risk_side": "borrower",
+          "explanation": "RBI-based review treats hidden or undisclosed charges as high risk."
+        }
+      ]
+    },
+    {
+      "name": "Penal Charges & Default Cost",
+      "max_points": 15,
+      "basis": "RBI requires penalty to be treated as penal charges, not penal interest, and penal charges should not be capitalised.",
+      "clauses": [
+        {
+          "name": "Penal interest instead of penal charges",
+          "keywords": [
+            "penal interest",
+            "additional interest.{0,60}(default|delay|overdue)",
+            "default interest.{0,60}entire outstanding"
+          ],
+          "deduction": 7,
+          "severity": "Critical",
+          "risk_side": "borrower",
+          "explanation": "RBI requires default penalty to be levied as penal charges, not penal interest."
+        },
+        {
+          "name": "Penalty applied on entire outstanding amount",
+          "keywords": [
+            "penal.{0,60}entire outstanding",
+            "penalty.{0,60}total outstanding",
+            "default charge.{0,60}entire loan"
+          ],
+          "deduction": 4,
+          "severity": "High",
+          "risk_side": "borrower",
+          "explanation": "Penalty should be proportionate and tied to overdue/defaulted amount, not automatically the whole loan."
+        },
+        {
+          "name": "Capitalisation of penal charges",
+          "keywords": [
+            "penal.{0,60}(capitali[sz]ed|added to principal)",
+            "penalty.{0,60}(capitali[sz]ed|added to principal)",
+            "interest.{0,60}on.{0,30}penalty"
+          ],
+          "deduction": 4,
+          "severity": "High",
+          "risk_side": "borrower",
+          "explanation": "Penal charges should not become interest-bearing principal."
+        }
+      ]
+    },
+    {
+      "name": "Modification, Recall & Repayment Control",
+      "max_points": 15,
+      "basis": "RBI requires changes in terms to be communicated and generally applied prospectively; recall/acceleration must follow the agreement.",
+      "clauses": [
+        {
+          "name": "Unilateral modification without notice",
+          "keywords": [
+            "lender may change.{0,80}without notice",
+            "modify.{0,80}without notice",
+            "revise.{0,80}retrospective"
+          ],
+          "deduction": 6,
+          "severity": "Critical",
+          "risk_side": "borrower",
+          "explanation": "Changes to interest, charges, or repayment terms should be communicated and applied prospectively."
+        },
+        {
+          "name": "Arbitrary loan recall",
+          "keywords": [
+            "recall.{0,60}without assigning reason",
+            "demand repayment.{0,60}at any time",
+            "loan.{0,60}immediately due.{0,60}lender discretion"
+          ],
+          "deduction": 5,
+          "severity": "High",
+          "risk_side": "borrower",
+          "explanation": "Loan recall should be tied to defined default events and agreement terms."
+        },
+        {
+          "name": "Repayment schedule unclear",
+          "keywords": [
+            "repayment.{0,60}(as demanded|from time to time)",
+            "EMI.{0,60}(not specified|blank|tbd|_{4,})",
+            "due date.{0,60}(not specified|blank|tbd|_{4,})"
+          ],
+          "deduction": 4,
+          "severity": "Medium",
+          "risk_side": "borrower",
+          "explanation": "Borrower should receive clear EMI amount, due dates, tenure, and repayment method."
+        }
+      ]
+    },
+    {
+      "name": "Security, Repossession & Recovery",
+      "max_points": 20,
+      "basis": "RBI fair-practice rules require transparent collateral enforcement, lawful repossession, non-coercive recovery, and release of security after repayment.",
+      "clauses": [
+        {
+          "name": "Repossession without notice or process",
+          "keywords": [
+            "repossess.{0,60}without notice",
+            "seize.{0,60}without notice",
+            "take possession.{0,60}at any time"
+          ],
+          "deduction": 6,
+          "severity": "Critical",
+          "risk_side": "borrower",
+          "explanation": "Repossession should include notice, possession procedure, final opportunity, and sale/return process."
+        },
+        {
+          "name": "Coercive or unlimited recovery method",
+          "keywords": [
+            "any method necessary.{0,60}recovery",
+            "agents?.{0,60}any place.{0,60}any time",
+            "borrower.{0,60}not object.{0,60}recovery"
+          ],
+          "deduction": 6,
+          "severity": "Critical",
+          "risk_side": "borrower",
+          "explanation": "Recovery must be lawful, non-coercive, and handled by authorised representatives."
+        },
+        {
+          "name": "Security release after repayment missing",
+          "keywords": [
+            "security.{0,60}retained.{0,60}lender discretion",
+            "documents.{0,60}retained.{0,60}after repayment",
+            "release.{0,60}not guaranteed"
+          ],
+          "deduction": 4,
+          "severity": "High",
+          "risk_side": "borrower",
+          "explanation": "Security and original documents should be released after full repayment, subject to lawful lien/set-off."
+        },
+        {
+          "name": "Lender security rights too weak or undefined",
+          "keywords": [
+            "collateral.{0,60}(not specified|blank|tbd|_{4,})",
+            "security interest.{0,60}(not registered|borrower only responsible)",
+            "lender.{0,60}no right.{0,60}collateral"
+          ],
+          "deduction": 4,
+          "severity": "Medium",
+          "risk_side": "lender",
+          "explanation": "Undefined or unperfected security weakens lender recovery rights and creates enforceability risk."
+        }
+      ]
+    },
+    {
+      "name": "Digital Lending, Data & Grievance",
+      "max_points": 10,
+      "basis": "RBI digital lending requirements include KFS, APR, cooling-off period, grievance officer, lender identity, and limited data consent.",
+      "clauses": [
+        {
+          "name": "Cooling-off period missing for digital loan",
+          "keywords": [
+            "cooling.?off.{0,60}(not available|waived|not applicable)",
+            "look.?up period.{0,60}(not available|waived|not applicable)"
+          ],
+          "deduction": 3,
+          "severity": "Medium",
+          "risk_side": "borrower",
+          "explanation": "Digital loans should disclose cooling-off/look-up period where applicable."
+        },
+        {
+          "name": "Excessive digital data access",
+          "keywords": [
+            "access.{0,60}(contacts|photos|messages|files)",
+            "unlimited data access",
+            "app permissions.{0,60}all"
+          ],
+          "deduction": 4,
+          "severity": "High",
+          "risk_side": "borrower",
+          "explanation": "Digital lending data collection should be need-based, consent-based, and limited."
+        },
+        {
+          "name": "Grievance redressal absent or waived",
+          "keywords": [
+            "borrower.{0,60}waives.{0,60}complaint",
+            "grievance.{0,60}(not available|not required)",
+            "ombudsman.{0,60}waived"
+          ],
+          "deduction": 3,
+          "severity": "High",
+          "risk_side": "compliance",
+          "explanation": "Borrower should have complaint and escalation rights through lender grievance channels and applicable RBI mechanisms."
+        }
+      ]
+    }
+  ],
+  "score_calculation": {
+    "category_score": "sum of deductions for matched clauses within each category, capped at category max_points",
+    "total_risk_score": "sum of capped category scores",
+    "risk_percentage": "(total_risk_score / total_max_points) * 100",
+    "borrower_risk_score": "sum deductions where risk_side is borrower",
+    "lender_risk_score": "sum deductions where risk_side is lender",
+    "compliance_risk_score": "sum deductions where risk_side is compliance"
+  }
+}

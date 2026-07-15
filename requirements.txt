@@ -1,0 +1,11 @@
+Flask>=3.0,<4
+gunicorn>=22,<24
+Werkzeug>=3.0,<4
+python-dotenv>=1.0,<2
+requests>=2.31,<3
+reportlab>=4.2,<5
+supabase>=2.10,<3
+matplotlib>=3.8,<4
+numpy>=1.26,<3
+pypdf>=5,<7
+pdfminer.six>=20231228

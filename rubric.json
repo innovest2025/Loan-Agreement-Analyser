@@ -1,0 +1,568 @@
+{
+  "metadata": {
+    "title": "Balanced Lender and Borrower Loan Agreement Rubric",
+    "version": "3.0",
+    "basis": "Contractual fairness from both lender-side and borrower-side risk perspectives",
+    "scoring_direction": "Higher deductions indicate higher risk or weaker protection for the relevant side.",
+    "score_types": [
+      "lender_risk_score",
+      "borrower_risk_score",
+      "balanced_gap_score"
+    ],
+    "total_max_points": 200,
+    "sections": {
+      "lender_side_max_points": 100,
+      "borrower_side_max_points": 100
+    },
+    "risk_interpretation": {
+      "0-20": "Low risk",
+      "21-40": "Moderate risk",
+      "41-60": "High risk",
+      "61-100": "Severe risk"
+    }
+  },
+  "rubric": [
+    {
+      "name": "Lender Terms - Assignment Rights",
+      "side": "lender",
+      "max_points": 10,
+      "clauses": [
+        {
+          "name": "Borrower consent required for assignment",
+          "keywords": [
+            "assign.{0,60}(written notice|borrower agree|consent)",
+            "(only assign|may only assign).{0,80}borrower",
+            "borrower.{0,60}agrees? to the assignment"
+          ],
+          "deduction": 8,
+          "severity": "High",
+          "risk_side": "lender",
+          "explanation": "Borrower consent requirement restricts the lender's ability to transfer, assign, securitize, or exit the loan."
+        },
+        {
+          "name": "Assignment completely prohibited",
+          "keywords": [
+            "lender.{0,60}(shall not|cannot|may not).{0,60}assign",
+            "assignment.{0,60}prohibited",
+            "no assignment.{0,60}by lender"
+          ],
+          "deduction": 10,
+          "severity": "High",
+          "risk_side": "lender",
+          "explanation": "A full assignment prohibition severely limits lender liquidity and enforceability options."
+        }
+      ]
+    },
+    {
+      "name": "Borrower Terms - Assignment Protection",
+      "side": "borrower",
+      "max_points": 10,
+      "clauses": [
+        {
+          "name": "Lender assignment without borrower notice",
+          "keywords": [
+            "lender.{0,60}assign.{0,60}without notice",
+            "assignment.{0,60}without notice.{0,60}borrower",
+            "borrower.{0,60}not required.{0,60}notified"
+          ],
+          "deduction": 6,
+          "severity": "Medium",
+          "risk_side": "borrower",
+          "explanation": "Borrower may not know who owns or enforces the loan if assignment occurs without notice."
+        },
+        {
+          "name": "Assignee rights exceed original lender rights",
+          "keywords": [
+            "assignee.{0,60}additional rights",
+            "assignee.{0,60}greater rights",
+            "borrower.{0,60}waives.{0,60}defen[cs]es.{0,60}assignee"
+          ],
+          "deduction": 8,
+          "severity": "High",
+          "risk_side": "borrower",
+          "explanation": "Assignment should not remove borrower defenses or create stronger enforcement rights than the original agreement."
+        }
+      ]
+    },
+    {
+      "name": "Lender Terms - Default and Enforcement",
+      "side": "lender",
+      "max_points": 15,
+      "clauses": [
+        {
+          "name": "Extended cure or delay before acceleration",
+          "keywords": [
+            "(30|thirty)\\s*(calendar\\s*)?days.{0,80}(acceleration|full amount|immediately due)",
+            "(30|thirty)\\s*(calendar\\s*)?days.{0,60}(failure|missed)",
+            "acceleration.{0,80}(30|thirty)\\s*(calendar\\s*)?days"
+          ],
+          "deduction": 5,
+          "severity": "Medium",
+          "risk_side": "lender",
+          "explanation": "Long cure periods delay lender recovery when borrower credit quality is deteriorating."
+        },
+        {
+          "name": "No cross-default provision",
+          "keywords": [
+            "cross.?default",
+            "default.{0,60}other.{0,40}(loan|obligation|agreement)"
+          ],
+          "deduction": 3,
+          "severity": "Low",
+          "risk_side": "lender",
+          "explanation": "Absence of cross-default reduces lender protection where the borrower defaults on other important obligations."
+        },
+        {
+          "name": "No cross-acceleration provision",
+          "keywords": [
+            "cross.?accelerat"
+          ],
+          "deduction": 3,
+          "severity": "Low",
+          "risk_side": "lender",
+          "explanation": "Absence of cross-acceleration prevents lender from reacting to acceleration events in other borrower debt."
+        },
+        {
+          "name": "Acceleration restricted only to payment default",
+          "keywords": [
+            "acceleration.{0,80}only.{0,40}payment default",
+            "only.{0,40}non.?payment.{0,60}acceleration"
+          ],
+          "deduction": 4,
+          "severity": "Medium",
+          "risk_side": "lender",
+          "explanation": "If acceleration is limited only to payment default, lender may be unable to act on fraud, insolvency, collateral damage, or covenant breach."
+        }
+      ]
+    },
+    {
+      "name": "Borrower Terms - Default and Enforcement",
+      "side": "borrower",
+      "max_points": 15,
+      "clauses": [
+        {
+          "name": "Acceleration clause with full balance immediately due",
+          "keywords": [
+            "(full\\s+amount|entire.{0,20}(balance|loan)).{0,60}(immediately\\s+due|immediately\\s+payable)",
+            "acceleration.{0,80}(lender.{0,20}discretion|immediately)",
+            "lender\\s+can\\s+request.{0,40}full\\s+amount.{0,40}(due|payable)"
+          ],
+          "deduction": 7,
+          "severity": "High",
+          "risk_side": "borrower",
+          "explanation": "Immediate acceleration can force the borrower to repay the entire loan after default, creating severe financial pressure."
+        },
+        {
+          "name": "Broad default events beyond borrower control",
+          "keywords": [
+            "(insolvency|bankruptcy|dissolution|incompetency).{0,80}(default|constitute)",
+            "default.{0,80}(insolvency|bankruptcy|dissolution|incompetency)",
+            "(death|incompetency).{0,60}(default|event)"
+          ],
+          "deduction": 5,
+          "severity": "Medium",
+          "risk_side": "borrower",
+          "explanation": "Default events triggered by insolvency, death, or similar events may be harsh if no notice or cure mechanism exists."
+        },
+        {
+          "name": "No meaningful cure period",
+          "keywords": [
+            "(7|seven)\\s*(calendar\\s*)?days.{0,60}(demanded|default|revert)",
+            "immediate.{0,40}(default|acceleration|repossession)",
+            "without.{0,40}(notice|cure)"
+          ],
+          "deduction": 5,
+          "severity": "High",
+          "risk_side": "borrower",
+          "explanation": "Borrower has little or no opportunity to remedy default before acceleration or collateral action."
+        }
+      ]
+    },
+    {
+      "name": "Lender Terms - Repayment and Prepayment",
+      "side": "lender",
+      "max_points": 10,
+      "clauses": [
+        {
+          "name": "Early payoff penalty undefined or blank",
+          "keywords": [
+            "early.{0,30}(pay.?off|payment|repay).{0,60}penalty.{0,60}(_{4,}|tbd|n/?a|none|not specified)",
+            "penalty.{0,30}(_{4,}|as follows\\s*:\\s*_{4,})",
+            "early payment penalty.{0,40}(_{4,}|\\[\\s*\\]|tbd)"
+          ],
+          "deduction": 4,
+          "severity": "Medium",
+          "risk_side": "lender",
+          "explanation": "Undefined early payoff terms may deprive the lender of expected yield protection."
+        },
+        {
+          "name": "Prepayment right with no premium",
+          "keywords": [
+            "prepay.{0,60}(without|no).{0,30}(penalty|premium|fee)",
+            "(right|option).{0,40}prepay.{0,40}without"
+          ],
+          "deduction": 3,
+          "severity": "Low",
+          "risk_side": "lender",
+          "explanation": "Free prepayment can reduce lender's expected interest income."
+        },
+        {
+          "name": "Weak borrower repayment covenant",
+          "keywords": [
+            "borrower.{0,60}(reasonably believes|represents? and warrants?).{0,80}(pay|repay)",
+            "(represents?|warrants?).{0,80}(able to pay|without.{0,20}interruption)"
+          ],
+          "deduction": 3,
+          "severity": "Low",
+          "risk_side": "lender",
+          "explanation": "A repayment ability statement without financial covenants or verification rights gives the lender limited monitoring protection."
+        }
+      ]
+    },
+    {
+      "name": "Borrower Terms - Repayment and Cost Burden",
+      "side": "borrower",
+      "max_points": 15,
+      "clauses": [
+        {
+          "name": "Predatory or unusually high interest rate",
+          "keywords": [
+            "interest.{0,30}(\\d{2,})\\s*%\\s*per\\s*ann",
+            "(\\d{2,})\\s*%\\s*per\\s*ann.{0,30}interest"
+          ],
+          "deduction": 8,
+          "severity": "High",
+          "risk_side": "borrower",
+          "explanation": "High annual interest can make repayment difficult and create borrower-side financial stress."
+        },
+        {
+          "name": "Late fee daily accrual with no cap",
+          "keywords": [
+            "late\\s+charg.{0,60}(each|per)\\s+day",
+            "(each|per)\\s+day.{0,60}(payment|outstanding).{0,40}(late|fee|charge)"
+          ],
+          "deduction": 5,
+          "severity": "Medium",
+          "risk_side": "borrower",
+          "explanation": "Daily late fees without a cap can grow quickly and become disproportionate."
+        },
+        {
+          "name": "Balloon payment at end of term",
+          "keywords": [
+            "balloon\\s+payment",
+            "remaining\\s+balance.{0,60}(due|payable).{0,30}(date|term|end)"
+          ],
+          "deduction": 4,
+          "severity": "Medium",
+          "risk_side": "borrower",
+          "explanation": "A large final payment can create repayment shock for the borrower."
+        },
+        {
+          "name": "Payment method locked with no flexibility",
+          "keywords": [
+            "payments? shall be made.{0,40}(cash|wire|check)",
+            "(only|solely).{0,30}method.{0,60}(prior written|written approval)"
+          ],
+          "deduction": 2,
+          "severity": "Low",
+          "risk_side": "borrower",
+          "explanation": "A rigid payment method can make repayment harder if the borrower loses access to that method."
+        }
+      ]
+    },
+    {
+      "name": "Lender Terms - Security and Collateral",
+      "side": "lender",
+      "max_points": 15,
+      "clauses": [
+        {
+          "name": "Collateral undefined or blank",
+          "keywords": [
+            "collateral.{0,30}(_{4,}|\\[\\s*\\]|tbd|not specified)",
+            "secured by.{0,30}(_{4,}|\\[\\s*\\])",
+            "following collateral.{0,20}(\"collateral\"\\s*)?[\\s:]*_{4,}"
+          ],
+          "deduction": 6,
+          "severity": "High",
+          "risk_side": "lender",
+          "explanation": "Undefined collateral weakens lender security and may make enforcement difficult."
+        },
+        {
+          "name": "Borrower solely responsible for collateral registration",
+          "keywords": [
+            "borrower.{0,80}(bear|bears|responsible).{0,60}(registr|record)",
+            "borrower shall bear.{0,60}responsib"
+          ],
+          "deduction": 4,
+          "severity": "Medium",
+          "risk_side": "lender",
+          "explanation": "If only the borrower is responsible for registration, the lender may be left with an unperfected security interest."
+        },
+        {
+          "name": "Limited recourse or non-recourse language",
+          "keywords": [
+            "non.?recourse",
+            "limited\\s+recourse",
+            "lender.{0,60}(only|solely).{0,40}collateral.{0,60}(not|no).{0,40}(personal|borrower)"
+          ],
+          "deduction": 5,
+          "severity": "Medium",
+          "risk_side": "lender",
+          "explanation": "Lender may be unable to recover any shortfall beyond collateral value."
+        }
+      ]
+    },
+    {
+      "name": "Borrower Terms - Security and Collateral",
+      "side": "borrower",
+      "max_points": 15,
+      "clauses": [
+        {
+          "name": "Collateral seizure automatic or on short notice",
+          "keywords": [
+            "collateral.{0,80}(revert|belong).{0,30}lender",
+            "(revert|ownership).{0,40}lender.{0,60}(default|demanded)",
+            "rights.{0,30}ownership.{0,40}(collateral|security).{0,40}lender"
+          ],
+          "deduction": 7,
+          "severity": "High",
+          "risk_side": "borrower",
+          "explanation": "Automatic collateral transfer or seizure without a clear legal process is highly borrower-risky."
+        },
+        {
+          "name": "Security interest and title control strongly favour lender",
+          "keywords": [
+            "security\\s+interest.{0,60}collateral",
+            "list\\s+lender.{0,60}(title|security)",
+            "lender.{0,30}(lien|security\\s+interest)"
+          ],
+          "deduction": 4,
+          "severity": "Medium",
+          "risk_side": "borrower",
+          "explanation": "Strong title or lien control can expose the borrower to rapid collateral enforcement."
+        },
+        {
+          "name": "Borrower default for registration failure",
+          "keywords": [
+            "failure.{0,40}(register|record).{0,60}(default|event)",
+            "registration.{0,60}failure.{0,60}default"
+          ],
+          "deduction": 4,
+          "severity": "Medium",
+          "risk_side": "borrower",
+          "explanation": "Borrower may default due to technical registration failure even when payments are being made."
+        }
+      ]
+    },
+    {
+      "name": "Lender Terms - Liability and Indemnity",
+      "side": "lender",
+      "max_points": 10,
+      "clauses": [
+        {
+          "name": "One-sided borrower release without lender indemnity",
+          "keywords": [
+            "borrower.{0,60}releases?.{0,60}(any|all).{0,40}claims?.{0,60}(lender|against)",
+            "release.{0,60}claims?.{0,60}lender.{0,60}related to.{0,60}loan"
+          ],
+          "deduction": 4,
+          "severity": "Low",
+          "risk_side": "lender",
+          "explanation": "A borrower release without a clear indemnity structure may still leave lender exposed to future administration claims."
+        },
+        {
+          "name": "Explicit lender liability clause",
+          "keywords": [
+            "lender.{0,60}liable.{0,60}(operation|management|interference)",
+            "lender liability"
+          ],
+          "deduction": 6,
+          "severity": "Medium",
+          "risk_side": "lender",
+          "explanation": "Explicit lender liability language may expose the lender to claims arising from monitoring or enforcement."
+        }
+      ]
+    },
+    {
+      "name": "Borrower Terms - Liability and Rights Waiver",
+      "side": "borrower",
+      "max_points": 10,
+      "clauses": [
+        {
+          "name": "Borrower release of claims at signing",
+          "keywords": [
+            "borrower.{0,60}releases?.{0,60}(any|all).{0,40}claims?.{0,60}(lender|against)",
+            "release.{0,30}claims?.{0,60}lender.{0,60}related to.{0,60}loan"
+          ],
+          "deduction": 5,
+          "severity": "Medium",
+          "risk_side": "borrower",
+          "explanation": "Borrower may lose claims before misconduct or unfair administration issues are known."
+        },
+        {
+          "name": "Borrower-only warranty on repayment ability",
+          "keywords": [
+            "borrower.{0,60}(reasonably believes|represents? and warrants?).{0,80}(pay|repay)",
+            "(represents?|warrants?).{0,80}(able to pay|without.{0,20}interruption)"
+          ],
+          "deduction": 3,
+          "severity": "Low",
+          "risk_side": "borrower",
+          "explanation": "One-sided borrower warranties increase borrower exposure if circumstances change."
+        },
+        {
+          "name": "Borrower waives broad claims or defenses",
+          "keywords": [
+            "borrower.{0,60}waives.{0,60}(defen[cs]es|claims|rights)",
+            "waiver.{0,60}(all|any).{0,40}(claims|rights|defen[cs]es)"
+          ],
+          "deduction": 5,
+          "severity": "High",
+          "risk_side": "borrower",
+          "explanation": "Broad waiver clauses can prevent the borrower from raising legitimate legal or contractual defenses."
+        }
+      ]
+    },
+    {
+      "name": "Lender Terms - Interest Rate Protection",
+      "side": "lender",
+      "max_points": 10,
+      "clauses": [
+        {
+          "name": "Usury savings clause auto-reduces rate",
+          "keywords": [
+            "usury.{0,80}(reduce|adjust|limit|exceed)",
+            "exceed.{0,60}(maximum|permitted|legal).{0,30}rate.{0,60}(reduce|adjust|limit)"
+          ],
+          "deduction": 3,
+          "severity": "Low",
+          "risk_side": "lender",
+          "explanation": "Auto-reduction protects legality but may reduce lender returns."
+        },
+        {
+          "name": "Interest rate cap",
+          "keywords": [
+            "interest.{0,30}(cap|ceiling|maximum rate|shall not exceed)",
+            "rate.{0,20}(capped|shall not exceed).{0,30}%"
+          ],
+          "deduction": 5,
+          "severity": "Medium",
+          "risk_side": "lender",
+          "explanation": "A rate cap limits lender upside in variable-rate or higher-risk lending scenarios."
+        }
+      ]
+    },
+    {
+      "name": "Borrower Terms - Interest Rate Protection",
+      "side": "borrower",
+      "max_points": 10,
+      "clauses": [
+        {
+          "name": "No interest cap or usury savings language",
+          "keywords": [
+            "interest.{0,60}(lender discretion|any rate|from time to time)",
+            "maximum rate.{0,60}(not applicable|not specified)",
+            "rate.{0,60}not capped"
+          ],
+          "deduction": 5,
+          "severity": "High",
+          "risk_side": "borrower",
+          "explanation": "No cap or legal savings language may expose the borrower to excessive interest."
+        },
+        {
+          "name": "Default interest or penalty interest increases cost",
+          "keywords": [
+            "default interest",
+            "penal interest",
+            "additional interest.{0,60}(default|late|overdue)"
+          ],
+          "deduction": 5,
+          "severity": "High",
+          "risk_side": "borrower",
+          "explanation": "Default or penal interest can substantially increase borrower repayment burden."
+        }
+      ]
+    },
+    {
+      "name": "Lender Terms - Modification and Governing Law",
+      "side": "lender",
+      "max_points": 10,
+      "clauses": [
+        {
+          "name": "Modification requires both-party consent",
+          "keywords": [
+            "modification.{0,60}(both|two).{0,20}part(y|ies)",
+            "agreed upon by both parties",
+            "no modification.{0,60}(valid|binding).{0,60}(both|agreed)"
+          ],
+          "deduction": 4,
+          "severity": "Low",
+          "risk_side": "lender",
+          "explanation": "Lender cannot unilaterally update terms even when borrower risk changes."
+        },
+        {
+          "name": "Jurisdiction restricted to one state",
+          "keywords": [
+            "exclusive jurisdiction.{0,60}(state of|courts.{0,30}in)",
+            "governed by.{0,60}laws of the state of"
+          ],
+          "deduction": 3,
+          "severity": "Low",
+          "risk_side": "lender",
+          "explanation": "A single jurisdiction may limit lender enforcement flexibility."
+        }
+      ]
+    },
+    {
+      "name": "Borrower Terms - Modification and Forum Fairness",
+      "side": "borrower",
+      "max_points": 10,
+      "clauses": [
+        {
+          "name": "Unilateral lender modification",
+          "keywords": [
+            "lender.{0,60}(modify|change|revise).{0,60}without notice",
+            "lender.{0,60}(modify|change|revise).{0,60}sole discretion",
+            "terms.{0,60}changed.{0,60}lender discretion"
+          ],
+          "deduction": 6,
+          "severity": "High",
+          "risk_side": "borrower",
+          "explanation": "Unilateral lender modification can make borrower obligations unpredictable."
+        },
+        {
+          "name": "Exclusive jurisdiction lender-chosen",
+          "keywords": [
+            "exclusive\\s+jurisdiction.{0,60}(state of|courts.{0,30}in)",
+            "governed by.{0,60}laws\\s+of\\s+the\\s+state\\s+of"
+          ],
+          "deduction": 3,
+          "severity": "Medium",
+          "risk_side": "borrower",
+          "explanation": "A lender-chosen forum may increase borrower litigation cost and reduce practical access to remedies."
+        },
+        {
+          "name": "Verbal promises excluded by integration or writing-only clause",
+          "keywords": [
+            "no\\s+modification.{0,60}valid.{0,60}writing",
+            "(entire|whole|complete)\\s+agreement.{0,60}(parties|supersede)"
+          ],
+          "deduction": 2,
+          "severity": "Low",
+          "risk_side": "borrower",
+          "explanation": "Borrower cannot rely on verbal assurances not included in the written agreement."
+        }
+      ]
+    }
+  ],
+  "score_calculation": {
+    "category_score": "sum of deductions for matched clauses in each category, capped at category max_points",
+    "lender_risk_score": "sum of capped category scores where side is lender",
+    "borrower_risk_score": "sum of capped category scores where side is borrower",
+    "lender_risk_percentage": "(lender_risk_score / 100) * 100",
+    "borrower_risk_percentage": "(borrower_risk_score / 100) * 100",
+    "balanced_gap_score": "absolute difference between lender_risk_percentage and borrower_risk_percentage",
+    "complete_contract_risk": "(lender_risk_percentage + borrower_risk_percentage) / 2",
+    "complete_contract_score": "100 - complete_contract_risk"
+  }
+}

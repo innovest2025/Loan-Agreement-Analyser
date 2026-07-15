@@ -1,0 +1,355 @@
+{
+  "metadata": {
+    "title": "Legality Based Contract Scoring Rules",
+    "jurisdiction": "India",
+    "basis": "Indian lending-related court-case principles",
+    "scoring_direction": "Higher total deductions indicate higher legal/enforceability risk.",
+    "score_types": [
+      "borrower_legal_risk_score",
+      "lender_enforcement_risk_score",
+      "balanced_legality_score"
+    ],
+    "note": "This JSON is legality/case-law basis alone and does not include RBI-only rules."
+  },
+  "scoring_model": {
+    "total_max_points": 100,
+    "risk_interpretation": {
+      "0-20": "Low legal risk",
+      "21-40": "Moderate legal risk",
+      "41-60": "High legal risk",
+      "61-100": "Severe legal/enforceability risk"
+    },
+    "severity_weights": {
+      "Low": 2,
+      "Medium": 5,
+      "High": 8,
+      "Critical": 10
+    }
+  },
+  "rubric": [
+    {
+      "name": "Recovery Agent & Coercive Recovery Legality",
+      "max_points": 20,
+      "case_basis": [
+        "Manager, ICICI Bank Ltd. v. Prakash Kaur, Supreme Court, 2007"
+      ],
+      "clauses": [
+        {
+          "name": "Recovery through force, intimidation, or any method necessary",
+          "keywords": [
+            "any method necessary.{0,80}recover",
+            "force.{0,60}recover",
+            "musclemen|threat|intimidat|harass"
+          ],
+          "deduction": 10,
+          "severity": "Critical",
+          "risk_side": "borrower",
+          "explanation": "Courts have disapproved coercive recovery practices. Recovery must follow lawful process."
+        },
+        {
+          "name": "Recovery agent conduct not controlled by lender",
+          "keywords": [
+            "lender.{0,60}not responsible.{0,60}agent",
+            "agent.{0,60}independent.{0,60}recovery",
+            "borrower.{0,60}not object.{0,60}agent"
+          ],
+          "deduction": 6,
+          "severity": "High",
+          "risk_side": "borrower",
+          "explanation": "Lender cannot avoid responsibility for unlawful recovery-agent conduct."
+        },
+        {
+          "name": "No lawful recovery procedure stated",
+          "keywords": [
+            "recover.{0,60}without.{0,30}(court|notice|process)",
+            "possession.{0,60}without.{0,30}process"
+          ],
+          "deduction": 4,
+          "severity": "Medium",
+          "risk_side": "borrower",
+          "explanation": "Recovery clauses should preserve lawful, documented, and non-coercive process."
+        }
+      ]
+    },
+    {
+      "name": "SARFAESI, DRT & Statutory Forum Legality",
+      "max_points": 20,
+      "case_basis": [
+        "Transcore v. Union of India, Supreme Court, 2006",
+        "United Bank of India v. Satyawati Tondon, Supreme Court, 2010",
+        "Jagdish Singh v. Heeralal, Supreme Court, 2013",
+        "Authorised Officer, State Bank of Travancore v. Mathew K.C., Supreme Court, 2018",
+        "Phoenix ARC Pvt. Ltd. v. Vishwa Bharati Vidya Mandir, Supreme Court, 2022",
+        "South Indian Bank Ltd. v. Naveen Mathew Philip, Supreme Court, 2023"
+      ],
+      "clauses": [
+        {
+          "name": "Borrower statutory remedies waived",
+          "keywords": [
+            "borrower.{0,60}waives.{0,60}(DRT|DRAT|statutory remedy|legal remedy)",
+            "no right.{0,60}(DRT|DRAT|court|tribunal)",
+            "lender decision.{0,60}final.{0,60}unchallengeable"
+          ],
+          "deduction": 8,
+          "severity": "Critical",
+          "risk_side": "borrower",
+          "explanation": "Borrower cannot be stripped of statutory remedies before competent forums."
+        },
+        {
+          "name": "SARFAESI/DRT remedy absent for lender in secured loan",
+          "keywords": [
+            "secured loan",
+            "mortgage",
+            "hypothecation",
+            "pledge"
+          ],
+          "deduction": 5,
+          "severity": "Medium",
+          "risk_side": "lender",
+          "explanation": "For secured facilities, lender enforcement rights should preserve lawful SARFAESI/DRT remedies where applicable."
+        },
+        {
+          "name": "Civil suit route used to delay statutory recovery",
+          "keywords": [
+            "civil court.{0,60}restrain.{0,60}SARFAESI",
+            "civil suit.{0,60}stop.{0,60}recovery",
+            "recovery.{0,60}suspended.{0,60}civil"
+          ],
+          "deduction": 4,
+          "severity": "Medium",
+          "risk_side": "lender",
+          "explanation": "Case law generally routes SARFAESI disputes to DRT/DRAT rather than civil courts."
+        },
+        {
+          "name": "Double recovery risk",
+          "keywords": [
+            "recover.{0,60}multiple.{0,60}same debt",
+            "all remedies.{0,60}without adjustment",
+            "no adjustment.{0,60}recovery proceeds"
+          ],
+          "deduction": 3,
+          "severity": "Medium",
+          "risk_side": "borrower",
+          "explanation": "Lender may pursue multiple lawful remedies, but should not recover more than actual dues."
+        }
+      ]
+    },
+    {
+      "name": "Auction Sale, Notice & Redemption",
+      "max_points": 20,
+      "case_basis": [
+        "Mathew Varghese v. M. Amritha Kumar, Supreme Court, 2014",
+        "Agarwal Tracom Pvt. Ltd. v. Punjab National Bank, Supreme Court, 2017",
+        "ITC Ltd. v. Blue Coast Hotels Ltd., Supreme Court, 2018"
+      ],
+      "clauses": [
+        {
+          "name": "Sale or auction without notice",
+          "keywords": [
+            "sell.{0,60}without notice",
+            "auction.{0,60}without notice",
+            "sale notice.{0,60}waived"
+          ],
+          "deduction": 8,
+          "severity": "Critical",
+          "risk_side": "borrower",
+          "explanation": "Borrower should receive proper sale notice before secured property is sold."
+        },
+        {
+          "name": "Redemption opportunity removed",
+          "keywords": [
+            "waive.{0,60}redemption",
+            "no right.{0,60}redeem",
+            "borrower.{0,60}cannot redeem"
+          ],
+          "deduction": 5,
+          "severity": "High",
+          "risk_side": "borrower",
+          "explanation": "Borrower redemption rights cannot be removed contrary to statutory/legal principles."
+        },
+        {
+          "name": "Sale process vague or lender may sell at any price",
+          "keywords": [
+            "sell.{0,60}any price",
+            "auction.{0,60}lender discretion",
+            "reserve price.{0,60}(not specified|not required)"
+          ],
+          "deduction": 4,
+          "severity": "High",
+          "risk_side": "borrower",
+          "explanation": "Auction/sale should follow valuation, reserve price, publication, and proceeds adjustment where applicable."
+        },
+        {
+          "name": "Borrower objection automatically blocks recovery forever",
+          "keywords": [
+            "objection.{0,60}automatically.{0,60}stop",
+            "representation.{0,60}permanently.{0,60}restrain",
+            "recovery.{0,60}halted indefinitely"
+          ],
+          "deduction": 3,
+          "severity": "Medium",
+          "risk_side": "lender",
+          "explanation": "Borrower representation must be considered, but it should not indefinitely prevent lawful enforcement."
+        }
+      ]
+    },
+    {
+      "name": "Wilful Default & Fraud Classification",
+      "max_points": 20,
+      "case_basis": [
+        "State Bank of India v. Jah Developers Pvt. Ltd., Supreme Court, 2019",
+        "State Bank of India v. Rajesh Agarwal, Supreme Court, 2023",
+        "Amit Iron Pvt. Ltd. v. State Bank of India, Supreme Court, 2026"
+      ],
+      "clauses": [
+        {
+          "name": "Wilful default without notice or representation",
+          "keywords": [
+            "wilful defaulter.{0,60}without notice",
+            "wilful default.{0,60}final.{0,60}lender",
+            "no representation.{0,60}wilful"
+          ],
+          "deduction": 7,
+          "severity": "Critical",
+          "risk_side": "borrower",
+          "explanation": "Wilful default classification requires natural justice and opportunity to represent."
+        },
+        {
+          "name": "Fraud classification without show-cause or reasoned order",
+          "keywords": [
+            "fraud.{0,60}without notice",
+            "fraud classification.{0,60}final",
+            "no opportunity.{0,60}fraud",
+            "no reasoned order"
+          ],
+          "deduction": 8,
+          "severity": "Critical",
+          "risk_side": "borrower",
+          "explanation": "Fraud classification has serious civil consequences and requires fair procedure."
+        },
+        {
+          "name": "Mandatory oral hearing in every fraud case",
+          "keywords": [
+            "oral hearing.{0,60}mandatory.{0,60}fraud",
+            "personal hearing.{0,60}mandatory.{0,60}fraud"
+          ],
+          "deduction": 2,
+          "severity": "Low",
+          "risk_side": "lender",
+          "explanation": "Recent case-law indicates oral/personal hearing may not be mandatory in every case if written process and reasoned order are provided."
+        },
+        {
+          "name": "No internal decision process for serious classification",
+          "keywords": [
+            "classification.{0,60}lender discretion",
+            "default status.{0,60}unchallengeable",
+            "fraud.{0,60}sole opinion"
+          ],
+          "deduction": 3,
+          "severity": "Medium",
+          "risk_side": "borrower",
+          "explanation": "Serious borrower classification should follow a fair, documented, reasoned process."
+        }
+      ]
+    },
+    {
+      "name": "Guarantee, Surety & Personal Liability",
+      "max_points": 10,
+      "case_basis": [
+        "Industrial Investment Bank of India Ltd. v. Biswanath Jhunjhunwala, Supreme Court, 2009",
+        "Lalit Kumar Jain v. Union of India, Supreme Court, 2021",
+        "P. Mohanraj v. Shah Brothers Ispat Pvt. Ltd., Supreme Court, 2021"
+      ],
+      "clauses": [
+        {
+          "name": "Guarantor liability unclear",
+          "keywords": [
+            "guarantee.{0,60}(unclear|not specified|blank|tbd|_{4,})",
+            "guarantor.{0,60}liability.{0,60}(not specified|limited without details)"
+          ],
+          "deduction": 4,
+          "severity": "Medium",
+          "risk_side": "lender",
+          "explanation": "Lender needs clear co-extensive, continuing, joint and several liability language where intended."
+        },
+        {
+          "name": "Guarantor may exit unilaterally",
+          "keywords": [
+            "guarantor.{0,60}(withdraw|exit|terminate).{0,60}without lender consent",
+            "surety.{0,60}(discharged|released).{0,60}unilaterally"
+          ],
+          "deduction": 4,
+          "severity": "High",
+          "risk_side": "lender",
+          "explanation": "Guarantee obligations usually cannot be unilaterally terminated against existing liability without lawful discharge."
+        },
+        {
+          "name": "Corporate borrower moratorium incorrectly extended to all persons",
+          "keywords": [
+            "moratorium.{0,60}all guarantors",
+            "IBC.{0,60}stays.{0,60}directors",
+            "company insolvency.{0,60}all persons discharged"
+          ],
+          "deduction": 2,
+          "severity": "Medium",
+          "risk_side": "lender",
+          "explanation": "Insolvency effects must distinguish corporate debtor, guarantors, directors, and signatories."
+        }
+      ]
+    },
+    {
+      "name": "Collateral, Tenancy & Third-Party Rights",
+      "max_points": 10,
+      "case_basis": [
+        "Vishal N. Kalsaria v. Bank of India, Supreme Court, 2016",
+        "Bajarang Shyamsunder Agarwal v. Central Bank of India, Supreme Court, 2019"
+      ],
+      "clauses": [
+        {
+          "name": "All occupants removable without legal verification",
+          "keywords": [
+            "all occupants.{0,60}removed.{0,60}without",
+            "tenant.{0,60}no rights",
+            "tenancy.{0,60}ignored"
+          ],
+          "deduction": 4,
+          "severity": "High",
+          "risk_side": "borrower",
+          "explanation": "Genuine lawful tenancy or third-party rights cannot be ignored mechanically."
+        },
+        {
+          "name": "Borrower allowed to create post-default lease without lender consent",
+          "keywords": [
+            "borrower may lease.{0,60}without lender consent",
+            "create tenancy.{0,60}after default",
+            "third party interest.{0,60}without consent"
+          ],
+          "deduction": 4,
+          "severity": "High",
+          "risk_side": "lender",
+          "explanation": "Post-default or unauthorised third-party interests may defeat or delay security enforcement."
+        },
+        {
+          "name": "Collateral enforcement ignores lawful existing rights",
+          "keywords": [
+            "existing rights.{0,60}ignored",
+            "prior tenancy.{0,60}void",
+            "all third party rights.{0,60}waived"
+          ],
+          "deduction": 2,
+          "severity": "Medium",
+          "risk_side": "borrower",
+          "explanation": "Collateral enforcement should account for genuine pre-existing lawful rights."
+        }
+      ]
+    }
+  ],
+  "score_calculation": {
+    "category_score": "sum of deductions for matched clauses within each category, capped at category max_points",
+    "total_risk_score": "sum of capped category scores",
+    "risk_percentage": "(total_risk_score / total_max_points) * 100",
+    "borrower_legal_risk_score": "sum deductions where risk_side is borrower",
+    "lender_enforcement_risk_score": "sum deductions where risk_side is lender",
+    "balanced_legality_score": "100 - total_risk_score"
+  }
+}
